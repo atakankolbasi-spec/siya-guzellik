@@ -236,7 +236,7 @@ html[data-theme="dark"] .tag.vip{color:#f3cf93}
 .mcard:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--a) 50%,transparent)}
 .mcard>b{font-size:15px}
 .mcard small{color:var(--mut)}
-.mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:6px;padding-top:10px;border-top:1px dashed var(--line)}
+.mrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;margin-top:6px;padding-top:10px;border-top:1px dashed var(--line)}
 .mrow small{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 .mrow b{font-size:13px}
 
@@ -765,3 +765,35 @@ html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!importan
 .save-status.esit::before,.save-status.baglan::before{background:var(--a2);box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 30%,transparent);animation:pulse 1s infinite}
 .save-status.hata{background:color-mix(in srgb,var(--bad) 16%,var(--card));color:var(--bad)}
 .save-status.hata::before{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 28%,transparent)}
+
+/* ---------- giderler, gelir-gider, puan ---------- */
+.gdgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 16px 16px;align-items:start}
+.gdgrid .tbl-wrap{border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+.gdyer{border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;background:var(--soft)}
+.sum b.sm{font-size:14px;line-height:1.3;display:block;word-break:break-word}
+.tbl tr.toprow td{background:var(--a-soft);border-top:2px solid var(--a)}
+.tbl small.alt{display:block;color:var(--mut);font-size:10.5px;font-weight:600;letter-spacing:.04em}
+b.neg,.neg{color:var(--bad)}
+b.poz,.poz{color:var(--ok)}
+.kpi.neg b{color:var(--bad)}
+.kpi.poz b{color:var(--ok)}
+.panel.gg{margin-bottom:20px}
+.panel.gg .kpis{padding-top:12px}
+.pp{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:800;font-size:12px;background:color-mix(in srgb,var(--a2) 28%,var(--card));color:color-mix(in srgb,var(--a2) 40%,#4a3200);white-space:nowrap}
+html[data-theme="dark"] .pp{color:#f3cf93}
+.puankart{display:grid;grid-template-columns:1.3fr 1.4fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--a2) 55%,var(--line));background-image:linear-gradient(135deg,color-mix(in srgb,var(--a2) 18%,var(--card)),var(--card))}
+.pk-ana small,.pk-det small{display:block;color:var(--mut);font-size:10px;font-weight:800;letter-spacing:.12em}
+.pk-ana b{display:block;font:800 30px/1.1 var(--head);color:color-mix(in srgb,var(--a2) 45%,#6b4a00)}
+html[data-theme="dark"] .pk-ana b{color:#f3cf93}
+.pk-ana span{color:var(--mut);font-size:11.5px;font-weight:600}
+.pk-det{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pk-det div{padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center}
+.pk-det b{font:800 18px var(--head)}
+.pk-btn{display:grid;gap:8px}
+.pk-gecmis{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.pk-gecmis li{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:10px;background:var(--soft);font-size:12.5px}
+.pk-gecmis li span{flex:1}
+.pk-gecmis small{color:var(--mut)}
+.puanayar{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.puanayar .num{width:84px}
+@media (max-width:900px){.gdgrid{grid-template-columns:1fr}.puankart{grid-template-columns:1fr}}

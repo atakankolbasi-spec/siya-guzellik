@@ -26,7 +26,7 @@
   var ESKI_VARSAYILAN = ['Saç Kesimi', 'Fön', 'Saç Boyama', 'Röfle / Balyaj', 'Keratin', 'Perma', 'Saç Bakımı', 'Manikür', 'Pedikür',
     'Kalıcı Oje', 'Protez Tırnak', 'Cilt Bakımı', 'Kaş / Kirpik', 'Makyaj', 'Gelin Başı', 'Ağda', 'Lazer', 'Masaj'];
   var KATEGORILER = ['Kuaför', 'Güzellik', 'Lazer', 'Ağda'];
-  var SON_KUL_KEY = 'siya.sonkullanici', RAN_KEY = 'siya.randevular.v1', URUN_KEY = 'siya.urunler.v1', USAT_KEY = 'siya.urunsatis.v1', AYAR_KEY = 'siya.ayarlar.v1', HIZ_KEY = 'siya.hizmetler.v1', KUL_KEY = 'siya.kullanicilar.v1', OTURUM_KEY = 'siya.oturum';
+  var SON_KUL_KEY = 'siya.sonkullanici', RAN_KEY = 'siya.randevular.v1', URUN_KEY = 'siya.urunler.v1', USAT_KEY = 'siya.urunsatis.v1', GIDER_KEY = 'siya.giderler.v1', AYAR_KEY = 'siya.ayarlar.v1', HIZ_KEY = 'siya.hizmetler.v1', KUL_KEY = 'siya.kullanicilar.v1', OTURUM_KEY = 'siya.oturum';
   var ODEMELER = ['Nakit', 'Kredi Kartı', 'Havale / EFT'];
   var GUN_RISK = 60;
 
@@ -74,13 +74,14 @@
   var kullanicilar = yukleKul();
   var randevular = yukleListe(RAN_KEY);
   var urunSatis = yukleListe(USAT_KEY);
+  var giderler = yukleListe(GIDER_KEY);
   var urunler = yukleUrun();
   var oturum = null;
   var ayarlar = yukleAyar();
   var durum = {
     m: { ara: '', filtre: 'hepsi', sirala: 'ad', limit: 50 },
     z: { donem: 'bugun', bas: '', bit: '', odeme: '', uzman: '', ara: '' },
-    r: { donem: 'ay', bas: '', bit: '' }, fa: '', ayb: 'gorunum', aq: '', sonSayfa: '', pg: bugun(), rn: { gun: bugun() }, st: { ara: '', filtre: 'hepsi' }
+    r: { donem: 'ay', bas: '', bit: '' }, g: { donem: 'ay', bas: '', bit: '', yer: '', ara: '' }, fa: '', ayb: 'gorunum', aq: '', sonSayfa: '', pg: bugun(), rn: { gun: bugun() }, st: { ara: '', filtre: 'hepsi' }
   };
   var $ = function (s) { return document.querySelector(s); };
   var modal = $('#modal');
@@ -117,6 +118,7 @@
   }
   function kaydetRan() { return kaydetListe(RAN_KEY, randevular); }
   function kaydetUSat() { return kaydetListe(USAT_KEY, urunSatis); }
+  function kaydetGider() { return kaydetListe(GIDER_KEY, giderler); }
   function kaydetUrun() { return kaydetListe(URUN_KEY, urunler); }
   function yukleUrun() {
     var ham = null;
@@ -223,6 +225,7 @@
     ['musteriler', 'Müşteriler', 'users', 'MÜŞTERİ KAYITLARI', 'Tüm müşteriler, notlar ve ziyaret geçmişi'],
     ['randevular', 'Randevular', 'takvim', 'RANDEVU TAKVİMİ', 'Günlük ve haftalık randevu planı'],
     ['ziyaretler', 'Ziyaret Defteri', 'book', 'ZİYARET DEFTERİ', 'Günlük işlemler, tutarlar ve ödeme türleri'],
+    ['giderler', 'Giderler', 'cuzdan', 'GİDERLER', 'Tarih, gider yeri, tutar ve açıklama · manuel kayıt', true],
     ['stok', 'Ürünler & Stok', 'kutu', 'ÜRÜN VE STOK', 'Satış fiyatı, maliyet ve kalan stok'],
     ['raporlar', 'Raporlar', 'chart', 'RAPORLAR', 'Ciro, işlem ve uzman bazlı değerlendirme', true],
     ['fiyatlar', 'Fiyat Listesi', 'tag', 'FİYAT LİSTESİ', 'İşlemler ve satış fiyatları'],
@@ -239,6 +242,7 @@
     kul: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     kilit: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     goz: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    cuzdan: '<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16.5" cy="14" r="1.2"/>',
     tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.5"/>',
     ayar: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
     ara: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
@@ -330,7 +334,7 @@
   function yukleAyar() {
     var v = {};
     try { v = JSON.parse(localStorage.getItem(AYAR_KEY)) || {}; } catch (e) { v = {}; }
-    var vars = { personelSil: false, tema: 'light', vurgu: '#b8506a', yogunluk: 'normal', yazi: '100', kose: 'yumusak', anim: true, menuSabit: false, gorunum: 'tablo', kartKesinti: 20, ortakAd: '', ortakPay: 50, ortakGrup: 'Kuaför', sonYedek: '' };
+    var vars = { puanTL: 1000, puanPuan: 100, puanUrun: false, personelSil: false, tema: 'light', vurgu: '#b8506a', yogunluk: 'normal', yazi: '100', kose: 'yumusak', anim: true, menuSabit: false, gorunum: 'tablo', kartKesinti: 20, ortakAd: '', ortakPay: 50, ortakGrup: 'Kuaför', sonYedek: '' };
     Object.keys(vars).forEach(function (k) { if (v[k] === undefined) v[k] = vars[k]; });
     return v;
   }
@@ -387,7 +391,7 @@
         (s[0] === x[0] ? ' aria-current="page"' : '') + '>' + ik(x[2]) + '<span class="nav-text">' + esc(x[1]) + '</span>' +
         (sayi !== '' ? '<span class="nav-count">' + sayi + '</span>' : '') + '</button>';
     }).join('');
-    var icerik = ({ pano: pano, musteriler: musteriler, randevular: randevuSayfasi, ziyaretler: ziyaretSayfasi, stok: stokSayfasi, raporlar: raporSayfasi, fiyatlar: fiyatSayfasi, ayarlar: ayarSayfasi })[s[0]]();
+    var icerik = ({ pano: pano, musteriler: musteriler, randevular: randevuSayfasi, ziyaretler: ziyaretSayfasi, stok: stokSayfasi, raporlar: raporSayfasi, giderler: giderSayfasi, fiyatlar: fiyatSayfasi, ayarlar: ayarSayfasi })[s[0]]();
     document.body.classList.toggle('k-wide', !!ayarlar.menuSabit);
     app.innerHTML =
       '<aside class="sidebar"><div class="brand"><div class="brand-mark" aria-hidden="true"><img src="logo.png" alt=""></div><div class="brand-text"><div class="brand-name">SİYA</div><div class="brand-sub">GÜZELLİK &amp; KUAFÖR</div></div></div>' +
@@ -405,6 +409,7 @@
     if (s[0] === 'musteriler') musteriListe();
     else if (s[0] === 'ziyaretler') ziyaretIcerik();
     else if (s[0] === 'fiyatlar') fiyatListe();
+    else if (s[0] === 'giderler') giderIcerik();
     window.scrollTo(0, durum.sonSayfa === s[0] ? yKonum : 0);
     durum.sonSayfa = s[0];
   }
@@ -539,7 +544,7 @@
     return sayfaBasligi(sf('musteriler'), csv + '<button class="btn primary" type="button" data-act="yeni-musteri">' + ik('arti') + ' Yeni Müşteri</button>') +
       '<section class="panel"><div class="toolbar"><label class="search"><span class="sr">Müşteri ara</span>' + ik('ara') +
       '<input data-in="m-ara" type="search" placeholder="İsim, telefon, işlem veya not ara…" autocomplete="off" value="' + esc(mm.ara) + '"></label>' +
-      '<label class="sort"><span class="sr">Sırala</span><select data-in="m-sirala">' + [['ad', 'İsme göre (A–Z)'], ['son', 'Son ziyarete göre'], ['harcama', 'Toplam harcamaya göre'], ['ziyaret', 'Ziyaret sayısına göre'], ['yeni', 'Yeni eklenenler']].map(function (o) {
+      '<label class="sort"><span class="sr">Sırala</span><select data-in="m-sirala">' + [['ad', 'İsme göre (A–Z)'], ['son', 'Son ziyarete göre'], ['harcama', 'Toplam harcamaya göre'], ['puan', 'Puana göre'], ['ziyaret', 'Ziyaret sayısına göre'], ['yeni', 'Yeni eklenenler']].map(function (o) {
         return '<option value="' + o[0] + '"' + (mm.sirala === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select></label>' +
       '<div class="seg" role="group" aria-label="Görünüm"><button type="button" data-act="gorunum" data-g="tablo" aria-pressed="' + (ayarlar.gorunum === 'tablo') + '">Tablo</button><button type="button" data-act="gorunum" data-g="kart" aria-pressed="' + (ayarlar.gorunum === 'kart') + '">Kart</button></div></div>' +
@@ -554,6 +559,7 @@
       ad: function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); },
       son: function (a, b) { return sonZiyaret(b).localeCompare(sonZiyaret(a)); },
       harcama: function (a, b) { return toplam(b) - toplam(a); },
+      puan: function (a, b) { return musteriPuan(b).kalan - musteriPuan(a).kalan; },
       ziyaret: function (a, b) { return (b.ziyaretler || []).length - (a.ziyaretler || []).length; },
       yeni: function (a, b) { return (b.olusturma || '').localeCompare(a.olusturma || ''); }
     }[mm.sirala];
@@ -580,14 +586,14 @@
         var son = sonZiyaret(m);
         return '<div class="mcard" role="button" tabindex="0" data-act="ac" data-id="' + esc(m.id) + '"><span class="avatar" style="' + renkler(m.ad) + '">' + esc(bas(m.ad)) + '</span>' +
           '<b>' + esc(m.ad) + '</b><span class="tags">' + rozet(m) + '</span><small>' + esc(m.tel || 'Telefon yok') + '</small>' +
-          '<span class="mrow"><span><small>Son ziyaret</small><b>' + (son ? tarihGoster(son) : '—') + '</b></span><span><small>Ziyaret</small><b>' + (m.ziyaretler || []).length + '</b></span><span><small>Harcama</small><b>' + para(toplam(m)) + '</b></span></span>' + (silebilir() ? '<button class="link d msil" type="button" data-act="m-sil" data-id="' + esc(m.id) + '">Sil</button>' : '') + '</div>';
+          '<span class="mrow"><span><small>Son ziyaret</small><b>' + (son ? tarihGoster(son) : '—') + '</b></span><span><small>Ziyaret</small><b>' + (m.ziyaretler || []).length + '</b></span><span><small>Harcama</small><b>' + para(toplam(m)) + '</b></span><span><small>Puan</small><b>★ ' + musteriPuan(m).kalan + '</b></span></span>' + (silebilir() ? '<button class="link d msil" type="button" data-act="m-sil" data-id="' + esc(m.id) + '">Sil</button>' : '') + '</div>';
       }).join('') + '</div>';
     } else {
-      html = '<div class="tbl-wrap"><table class="tbl click"><thead><tr><th>Müşteri</th><th>Telefon</th><th>Son ziyaret</th><th class="r">Ziyaret</th><th class="r">Harcama</th>' + (silebilir() ? '<th></th>' : '') + '</tr></thead><tbody>' +
+      html = '<div class="tbl-wrap"><table class="tbl click"><thead><tr><th>Müşteri</th><th>Telefon</th><th>Son ziyaret</th><th class="r">Ziyaret</th><th class="r">Harcama</th><th class="r">Puan</th>' + (silebilir() ? '<th></th>' : '') + '</tr></thead><tbody>' +
         goster.map(function (m) {
           var son = sonZiyaret(m);
           return '<tr data-act="ac" data-id="' + esc(m.id) + '"><td><div class="cust"><span class="avatar" style="' + renkler(m.ad) + '">' + esc(bas(m.ad)) + '</span><span><b>' + esc(m.ad) + '</b><span class="tags">' + rozet(m) + '</span></span></div></td>' +
-            '<td>' + esc(m.tel || '—') + '</td><td>' + (son ? tarihGoster(son) : '—') + '</td><td class="r">' + (m.ziyaretler || []).length + '</td><td class="r"><b>' + para(toplam(m)) + '</b></td>' + (silebilir() ? '<td class="r"><button class="link d" type="button" data-act="m-sil" data-id="' + esc(m.id) + '">Sil</button></td>' : '') + '</tr>';
+            '<td>' + esc(m.tel || '—') + '</td><td>' + (son ? tarihGoster(son) : '—') + '</td><td class="r">' + (m.ziyaretler || []).length + '</td><td class="r"><b>' + para(toplam(m)) + '</b></td><td class="r"><span class="pp">★ ' + musteriPuan(m).kalan + '</span></td>' + (silebilir() ? '<td class="r"><button class="link d" type="button" data-act="m-sil" data-id="' + esc(m.id) + '">Sil</button></td>' : '') + '</tr>';
         }).join('') + '</tbody></table></div>';
     }
     kutu.innerHTML = '<div class="count">' + l.length + ' müşteri</div>' + html +
@@ -663,11 +669,164 @@
       '<section class="panel pad"><div class="toolbar col flat">' + donemSecici('r', d) + '</div><div class="periodname">' + esc(donemAdi(d.donem, r)) + '</div>' +
       '<div class="kpis">' + kpi('BRÜT CİRO', para(o.ciro), o.adet + ' ziyaret') + kpi('NET CİRO', para(o.net), kesinti ? 'kart kesintisi −' + para(kesinti) : 'kesinti yok') +
       kpi('ORTALAMA SEPET', para(o.adet ? o.ciro / o.adet : 0), 'ziyaret başına') + kpi('MÜŞTERİ', Object.keys(o.musteri).length, yeni + ' yeni kayıt') + kpi('ÜRÜN SATIŞI', para(uCiro), us.length + ' satış · kâr ' + para(uKar)) + '</div></section>' +
+      gelirGiderBolumu(r, d) +
       '<div class="k-cards r2">' + gunlukSeri +
       '<section class="k-card"><div class="k-card-h">ÖDEME TÜRÜ</div>' + (o.ciro ? halka(odeme, o.adet, 'ZİYARET') : bos('Bu dönemde ödeme yok.')) + '</section>' +
       '<section class="k-card"><div class="k-card-h">GRUP DAĞILIMI</div>' + (o.ciro ? halka(gr, para(o.ciro), 'CİRO') : bos('Bu dönemde işlem yok.')) + '</section>' + hak +
       '<section class="k-card wide"><div class="k-card-h">İŞLEM BAZLI<b>İLK 15</b></div>' + (hz.length ? tablo(['İşlem', 'Adet', 'Ciro'], hz.map(function (x) { return '<tr><td>' + esc(x.ad) + '</td><td class="r">' + x.adet + '</td><td class="r"><b>' + para(x.ciro) + '</b></td></tr>'; }).join('')) : bos('Bu dönemde işlem yok.')) + '</section>' +
       '<section class="k-card"><div class="k-card-h">UZMAN BAZLI</div>' + (uz.length ? tablo(['Uzman', 'Ziyaret', 'Ciro'], uz.map(function (x) { return '<tr><td>' + esc(x.ad) + '</td><td class="r">' + x.adet + '</td><td class="r"><b>' + para(x.ciro) + '</b></td></tr>'; }).join('')) : bos('Bu dönemde kayıt yok.')) + '</section></div>';
+  }
+
+  /* ---------- GİDERLER (yönetici, tamamen elle girilir) ---------- */
+  var GIDER_ODEMELER = ['Nakit', 'Kredi Kartı', 'Havale / EFT'];
+  function giderBul(id) { return giderler.filter(function (g) { return g.id === id; })[0]; }
+  function giderListesi() {
+    var d = durum.g, r = donemAraligi(d.donem, d.bas, d.bit), q = tr(d.ara).trim();
+    return giderler.filter(function (g) {
+      if (g.tarih < r[0] || g.tarih > r[1]) return false;
+      if (d.yer && g.yer !== d.yer) return false;
+      return !q || tr((g.yer || '') + ' ' + (g.aciklama || '') + ' ' + (g.odeme || '')).indexOf(q) > -1;
+    }).sort(function (a, b) { return a.tarih === b.tarih ? (b.olusturma || '').localeCompare(a.olusturma || '') : a.tarih < b.tarih ? 1 : -1; });
+  }
+  function giderToplam(l) { return l.reduce(function (s, g) { return s + (Number(g.tutar) || 0); }, 0); }
+  function giderSayfasi() {
+    var d = durum.g, yerler = {};
+    giderler.forEach(function (g) { if (g.yer) yerler[g.yer] = 1; });
+    var uyari = bulut.giderYok ? '<div class="banner"><span>' + ik('uyari') + '<b>Gider tablosu bulutta kurulu değil.</b> Kayıtlar şimdilik yalnızca bu cihazda durur; Supabase SQL Editor\'da <b>giderler.sql</b> dosyasını çalıştırın.</span></div>' : '';
+    return sayfaBasligi(sf('giderler'), '<button class="btn" type="button" data-act="csv-gider">' + ik('indir') + ' Liste (.csv)</button><button class="btn primary" type="button" data-act="gider-ekle">' + ik('arti') + ' Gider Ekle</button>') + uyari +
+      '<section class="panel"><div class="toolbar col">' + donemSecici('g', d) +
+      '<div class="frow"><label class="search">' + ik('ara') + '<span class="sr">Ara</span><input data-in="g-ara" type="search" placeholder="Gider yeri veya açıklama ara…" autocomplete="off" value="' + esc(d.ara) + '"></label>' +
+      '<label class="sort"><span class="sr">Gider yeri</span><select data-in="g-yer"><option value="">Tüm gider yerleri</option>' + Object.keys(yerler).sort(function (a, b) { return a.localeCompare(b, 'tr'); }).map(function (y) { return '<option' + (d.yer === y ? ' selected' : '') + '>' + esc(y) + '</option>'; }).join('') + '</select></label></div></div>' +
+      '<div id="g-icerik"></div></section>';
+  }
+  function giderIcerik() {
+    var kutu = $('#g-icerik'); if (!kutu) return;
+    var l = giderListesi(), top = giderToplam(l), yer = {}, odeme = {};
+    l.forEach(function (g) { var y = g.yer || '—'; yer[y] = (yer[y] || 0) + (Number(g.tutar) || 0); var o = g.odeme || 'Nakit'; odeme[o] = (odeme[o] || 0) + (Number(g.tutar) || 0); });
+    var sy = sirala(yer);
+    var s = '<div class="sumrow"><div class="sum"><small>TOPLAM GİDER</small><b>' + para(top) + '</b></div><div class="sum"><small>KAYIT</small><b>' + l.length + '</b></div>' +
+      '<div class="sum"><small>EN ÇOK HARCANAN YER</small><b class="sm">' + (sy.length ? esc(sy[0].ad) : '—') + '</b></div><div class="sum"><small>ORTALAMA</small><b>' + para(l.length ? top / l.length : 0) + '</b></div>' +
+      GIDER_ODEMELER.map(function (o) { return '<div class="sum"><small>' + o.toLocaleUpperCase('tr') + '</small><b>' + para(odeme[o] || 0) + '</b></div>'; }).join('') + '</div>';
+    if (!l.length) { kutu.innerHTML = s + '<div class="bos"><div class="big">Bu dönemde gider kaydı yok</div>“Gider Ekle” ile kira, fatura, malzeme gibi giderleri kaydedin.</div>'; return; }
+    var mx = sy.length ? sy[0].ciro : 1;
+    kutu.innerHTML = s + '<div class="gdgrid"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tarih</th><th>Gider Yeri</th><th>Açıklama</th><th class="hm">Ödeme</th><th class="r">Tutar</th><th></th></tr></thead><tbody>' +
+      l.map(function (g) {
+        return '<tr><td class="nowrap">' + tarihGoster(g.tarih) + '</td><td><b>' + esc(g.yer || '—') + '</b></td><td>' + esc(g.aciklama || '') + '</td><td class="hm"><span class="odeme">' + esc(g.odeme || '') + '</span></td><td class="r"><b>' + para(g.tutar) + '</b></td>' +
+          '<td class="r nowrap"><button class="link" type="button" data-act="g-duzenle" data-id="' + esc(g.id) + '">Düzenle</button><button class="link d" type="button" data-act="g-sil" data-id="' + esc(g.id) + '">Sil</button></td></tr>';
+      }).join('') + '<tr class="toprow"><td colspan="4"><b>TOPLAM</b></td><td class="r"><b>' + para(top) + '</b></td><td></td></tr></tbody></table></div>' +
+      '<aside class="gdyer"><div class="k-card-h">YERLERE GÖRE</div><ul class="rank">' + sy.slice(0, 10).map(function (y) {
+        return '<li><span>' + esc(y.ad) + '</span><b>' + para(y.ciro) + '</b><i style="width:' + Math.max(4, Math.round(y.ciro / mx * 100)) + '%"></i></li>';
+      }).join('') + '</ul></aside></div>';
+  }
+  function giderForm(g) {
+    if (!yonetici()) return;
+    var yeni = !g; g = g || { tarih: bugun(), yer: '', tutar: '', aciklama: '', odeme: 'Nakit' };
+    var yerler = []; giderler.forEach(function (x) { if (x.yer && yerler.indexOf(x.yer) < 0) yerler.push(x.yer); });
+    ac(baslik(yeni ? 'Gider Ekle' : 'Gideri Düzenle') + '<form id="gf3" class="f" autocomplete="off"><div class="m-body"><div class="grid">' +
+      '<div><label for="gd-t">Tarih *</label><input id="gd-t" type="date" required value="' + esc(g.tarih) + '"></div>' +
+      '<div><label for="gd-tu">Tutar (₺) *</label><input id="gd-tu" type="number" min="0" step="0.01" inputmode="decimal" required value="' + esc(g.tutar) + '"></div>' +
+      '<div class="full"><label for="gd-y">Gider yeri *</label><input id="gd-y" list="gd-yl" required maxlength="80" placeholder="Örn. Kira, Elektrik, Toptancı, Market" value="' + esc(g.yer) + '"><datalist id="gd-yl">' + yerler.map(function (y) { return '<option value="' + esc(y) + '">'; }).join('') + '</datalist></div>' +
+      '<div class="full"><label for="gd-a">Açıklama</label><textarea id="gd-a" maxlength="300" placeholder="İsteğe bağlı not">' + esc(g.aciklama) + '</textarea></div>' +
+      '<div><label for="gd-o">Ödeme</label><select id="gd-o">' + GIDER_ODEMELER.map(function (o) { return '<option' + (g.odeme === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' +
+      '</div></div><div class="m-foot">' + (yeni ? '' : '<button type="button" class="btn danger left" id="gd-sil">Gideri Sil</button>') + '<button type="button" class="btn" id="gd-v">Vazgeç</button><button class="btn primary" type="submit">Kaydet</button></div></form>');
+    $('#gd-v').onclick = kapat;
+    if (!yeni) $('#gd-sil').onclick = function () {
+      if (!confirm('Bu gider kaydı silinsin mi?')) return;
+      giderler = giderler.filter(function (x) { return x.id !== g.id; }); kaydetGider(); kapat(); render(); bildir('Gider silindi.');
+    };
+    $('#gf3').onsubmit = function (e) {
+      e.preventDefault();
+      var h = yeni ? { id: yeniId(), olusturma: new Date().toISOString(), ekleyen: oturum ? oturum.ad : '' } : g;
+      h.tarih = $('#gd-t').value; h.yer = $('#gd-y').value.trim(); h.tutar = Math.max(0, Number($('#gd-tu').value) || 0); h.aciklama = $('#gd-a').value.trim(); h.odeme = $('#gd-o').value;
+      if (!h.tarih || !h.yer) return;
+      if (yeni) giderler.push(h);
+      if (kaydetGider()) { kapat(); render(); bildir(yeni ? 'Gider eklendi.' : 'Gider güncellendi.'); }
+    };
+    setTimeout(function () { var ae = document.activeElement; if (ae && modal.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; $('#gd-y').focus(); }, 30);
+  }
+  function csvGiderler() {
+    if (!yonetici()) return;
+    var s = ['Tarih;Gider Yeri;Açıklama;Ödeme;Tutar'];
+    giderListesi().slice().reverse().forEach(function (g) { s.push([tarihGoster(g.tarih), g.yer, g.aciklama, g.odeme, Number(g.tutar) || 0].map(csvHucre).join(';')); });
+    indir('siya-giderler-' + bugun() + '.csv', '\ufeff' + s.join('\r\n'), 'text/csv;charset=utf-8');
+  }
+
+  /* ---------- PUAN (1.000 ₺ = 100 puan; ayarlardan değişir) ---------- */
+  function puanOrani() { var tl = Number(ayarlar.puanTL) || 1000, p = Number(ayarlar.puanPuan); if (isNaN(p)) p = 100; return p / tl; }
+  function musteriPuan(m) {
+    var harcama = toplam(m), urunH = ayarlar.puanUrun ? urunSatis.filter(function (x) { return x.musteriId === m.id; }).reduce(function (a, x) { return a + x.adet * x.fiyat; }, 0) : 0;
+    var kaz = Math.floor((harcama + urunH) * puanOrani() + 1e-9), h = m.puanHareket || [], kul = 0, bonus = 0;
+    h.forEach(function (x) { var p = Number(x.puan) || 0; if (p < 0) kul -= p; else bonus += p; });
+    return { harcama: harcama, urun: urunH, kazanilan: kaz, kullanilan: kul, bonus: bonus, kalan: kaz + bonus - kul };
+  }
+  function puanKart(m) {
+    var p = musteriPuan(m), h = (m.puanHareket || []).slice().sort(function (a, b) { return (b.olusturma || b.tarih || '').localeCompare(a.olusturma || a.tarih || ''); });
+    return '<div class="sec">Harcama ve Puan</div><div class="puankart"><div class="pk-ana"><small>KALAN PUAN</small><b>★ ' + p.kalan + '</b><span>' + para(p.harcama) + (p.urun ? ' + ' + para(p.urun) + ' ürün' : '') + ' harcama · ' + para(Number(ayarlar.puanTL) || 1000) + ' = ' + (isNaN(Number(ayarlar.puanPuan)) ? 100 : Number(ayarlar.puanPuan)) + ' puan</span></div>' +
+      '<div class="pk-det"><div><small>KAZANILAN</small><b>' + p.kazanilan + '</b></div><div><small>BONUS</small><b>' + p.bonus + '</b></div><div><small>KULLANILAN</small><b>' + p.kullanilan + '</b></div></div>' +
+      '<div class="pk-btn"><button class="btn small primary" type="button" id="pk-kul">Puan Kullan</button>' + (yonetici() ? '<button class="btn small" type="button" id="pk-ekle">Puan Ekle</button>' : '') + '</div></div>' +
+      (h.length ? '<ul class="pk-gecmis">' + h.slice(0, 6).map(function (x) {
+        return '<li><span>' + tarihGoster(x.tarih) + (x.not ? ' · ' + esc(x.not) : '') + (x.ekleyen ? ' <small>(' + esc(x.ekleyen) + ')</small>' : '') + '</span><b class="' + (x.puan < 0 ? 'neg' : 'poz') + '">' + (x.puan > 0 ? '+' : '') + x.puan + ' puan</b>' + (silebilir() ? '<button class="link d" type="button" data-ps="' + esc(x.id) + '">Sil</button>' : '') + '</li>';
+      }).join('') + '</ul>' : '');
+  }
+  function puanForm(m, yon) {
+    if (!m) return;
+    var p = musteriPuan(m), kullan = yon < 0;
+    ac(baslik((kullan ? 'Puan Kullan' : 'Puan Ekle') + '<small class="msub">' + esc(m.ad) + ' · kalan ' + p.kalan + ' puan</small>') + '<form id="pf" class="f" autocomplete="off"><div class="m-body"><div class="grid">' +
+      '<div><label for="pf-p">Puan *</label><input id="pf-p" type="number" min="1" step="1" inputmode="numeric" required' + (kullan ? ' max="' + Math.max(1, p.kalan) + '"' : '') + '></div>' +
+      '<div><label for="pf-t">Tarih</label><input id="pf-t" type="date" value="' + bugun() + '"></div>' +
+      '<div class="full"><label for="pf-n">Açıklama</label><input id="pf-n" maxlength="120" placeholder="' + (kullan ? 'Örn. Manikür indirimi' : 'Örn. Doğum günü hediyesi') + '"></div>' +
+      '</div><p class="err" id="pf-err" hidden></p></div><div class="m-foot"><button type="button" class="btn" id="pf-v">Vazgeç</button><button class="btn primary" type="submit">Kaydet</button></div></form>');
+    $('#pf-v').onclick = function () { detay(m.id); };
+    $('#pf').onsubmit = function (e) {
+      e.preventDefault();
+      var n = Math.floor(Number($('#pf-p').value) || 0), er = $('#pf-err');
+      if (n < 1) return;
+      if (kullan && n > p.kalan) { er.textContent = 'Yeterli puan yok (kalan ' + p.kalan + ').'; er.hidden = false; return; }
+      m.puanHareket = m.puanHareket || [];
+      m.puanHareket.push({ id: yeniId(), tarih: $('#pf-t').value || bugun(), puan: kullan ? -n : n, not: $('#pf-n').value.trim(), ekleyen: oturum ? oturum.ad : '', olusturma: new Date().toISOString() });
+      if (kaydet()) { tazele(); detay(m.id); bildir(kullan ? n + ' puan kullanıldı.' : n + ' puan eklendi.'); }
+    };
+    setTimeout(function () { var ae = document.activeElement; if (ae && modal.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return; $('#pf-p').focus(); }, 30);
+  }
+
+  /* ---------- GELİR – GİDER (hizmet + ürün satışı − gider) ---------- */
+  function gelirGiderHesap(tum, a, b) {
+    var l = aralikta(tum, [a, b]), o = ozetle(l);
+    var us = urunSatis.filter(function (x) { return x.tarih >= a && x.tarih <= b; });
+    var urun = us.reduce(function (s, x) { return s + x.adet * x.fiyat; }, 0), maliyet = us.reduce(function (s, x) { return s + x.adet * (Number(x.alis) || 0); }, 0);
+    var gider = giderToplam(giderler.filter(function (g) { return g.tarih >= a && g.tarih <= b; }));
+    return { hizmet: o.ciro, hizmetNet: o.net, urun: urun, urunAdet: us.length, maliyet: maliyet, gelir: o.ciro + urun, gider: gider, fark: o.ciro + urun - gider, kesinti: o.ciro - o.net, netKar: o.net + (urun - maliyet) - gider };
+  }
+  function gelirGiderDilimleri(bas, bit) {
+    var out = [], d = dObj(bas), hb = gunEkle(bas, -((d.getDay() + 6) % 7)), s, n = 0;
+    for (s = hb; s <= bit && n < 400; s = gunEkle(s, 7), n++) out.push([s < bas ? bas : s, gunEkle(s, 6) > bit ? bit : gunEkle(s, 6)]);
+    if (out.length > 60) {
+      out = []; var y = dObj(bas).getFullYear(), m = dObj(bas).getMonth(), ilk, son;
+      while (true) {
+        ilk = isoD(new Date(y, m, 1)); son = isoD(new Date(y, m + 1, 0)); if (ilk > bit) break;
+        out.push([ilk < bas ? bas : ilk, son > bit ? bit : son]); m++; if (m > 11) { m = 0; y++; }
+      }
+      out.aylik = true;
+    }
+    return out;
+  }
+  function gelirGiderBolumu(r, donem) {
+    var tum = tumZ(), ilk = null, son = null;
+    function ucNokta(t) { if (!t) return; if (ilk === null || t < ilk) ilk = t; if (son === null || t > son) son = t; }
+    tum.forEach(function (x) { ucNokta(x.z.tarih); }); urunSatis.forEach(function (x) { ucNokta(x.tarih); }); giderler.forEach(function (g) { ucNokta(g.tarih); });
+    var bas = r[0] === '0000-00-00' ? (ilk || bugun()) : r[0], bit = r[1] === '9999-99-99' ? (son || bugun()) : r[1];
+    var t = gelirGiderHesap(tum, bas, bit), dil = gelirGiderDilimleri(bas, bit);
+    var kpi = function (e, v, a, c) { return '<div class="kpi' + (c ? ' ' + c : '') + '"><small>' + e + '</small><b>' + v + '</b><span>' + (a || '') + '</span></div>'; };
+    var satirlar = dil.map(function (x, i) {
+      var h = gelirGiderHesap(tum, x[0], x[1]);
+      return '<tr><td class="nowrap">' + (dil.aylik ? AYLAR[dObj(x[0]).getMonth()] + ' ' + dObj(x[0]).getFullYear() : (i + 1) + '. HAFTA') + '<small class="alt">' + tarihGoster(x[0]) + ' – ' + tarihGoster(x[1]) + '</small></td><td class="r">' + para(h.hizmet) + '</td><td class="r">' + para(h.urun) + '</td><td class="r"><b>' + para(h.gelir) + '</b></td><td class="r">' + para(h.gider) + '</td><td class="r"><b class="' + (h.fark < 0 ? 'neg' : 'poz') + '">' + para(h.fark) + '</b></td></tr>';
+    }).join('');
+    return '<section class="panel pad gg"><div class="k-card-h" style="padding:18px 20px 0">GELİR – GİDER RAPORU<b>' + esc(donemAdi(durum.r.donem, r)) + '</b></div>' +
+      '<div class="kpis">' + kpi('TOPLAM GELİR', para(t.gelir), 'hizmet ' + para(t.hizmet) + ' + ürün satışı ' + para(t.urun)) + kpi('TOPLAM GİDER', para(t.gider), giderler.filter(function (g) { return g.tarih >= bas && g.tarih <= bit; }).length + ' gider kaydı') +
+      kpi('GELİR − GİDER', para(t.fark), t.fark < 0 ? 'zarar' : 'kâr', t.fark < 0 ? 'neg' : 'poz') + kpi('NET KÂR', para(t.netKar), 'kart kesintisi −' + para(t.kesinti) + ' · ürün maliyeti −' + para(t.maliyet), t.netKar < 0 ? 'neg' : 'poz') + '</div>' +
+      '<div class="tbl-wrap" style="margin-top:16px"><table class="tbl"><thead><tr><th>' + (dil.aylik ? 'Ay' : 'Hafta') + '</th><th class="r">Hizmet Geliri</th><th class="r">Ürün Satışı</th><th class="r">Toplam Gelir</th><th class="r">Gider</th><th class="r">Gelir − Gider</th></tr></thead><tbody>' + satirlar +
+      '<tr class="toprow"><td><b>TOPLAM</b></td><td class="r">' + para(t.hizmet) + '</td><td class="r">' + para(t.urun) + '</td><td class="r"><b>' + para(t.gelir) + '</b></td><td class="r">' + para(t.gider) + '</td><td class="r"><b class="' + (t.fark < 0 ? 'neg' : 'poz') + '">' + para(t.fark) + '</b></td></tr></tbody></table></div>' +
+      '<p class="hint pad" style="padding:12px 20px 0">Toplam gelir = ziyaretlerden gelen hizmet cirosu + ürün satışları. Net kâr; kredi kartı kesintisini (%' + (Number(ayarlar.kartKesinti) || 0) + '), satılan ürünlerin alış maliyetini ve giderleri düşer.</p></section>';
   }
 
   /* ---------- FİYAT LİSTESİ ---------- */
@@ -693,6 +852,7 @@
     ['yerlesim', 'YERLEŞİM', 'Menü ve müşteri listesi düzeni', 'panel'],
     ['hesap', 'HESABIM', 'Kullanıcı bilgileri, şifre ve çıkış', 'users'],
     ['odeme', 'ÖDEME VE HAKEDİŞ', 'Kart kesintisi ve hakediş oranları', 'tag', true],
+    ['puan', 'PUAN SİSTEMİ', 'Harcamaya göre müşteri puanı', 'yildiz', true],
     ['kullanicilar', 'KULLANICILAR', 'Personel hesapları ve yetkiler', 'users', true],
     ['veri', 'VERİ VE YEDEK', 'Yedekleme, aktarma ve silme', 'indir', true],
     ['kisayol', 'KISAYOLLAR', 'Klavye ile hızlı çalış', 'ara'],
@@ -732,6 +892,11 @@
         r('ORTAK / UZMAN ADI', 'Hakediş paylaşılan kişi (boşsa hakediş hesabı kapalı)', '<input class="txt" maxlength="40" placeholder="Örn. Hakan" data-in="ay-ortakAd" value="' + esc(ayarlar.ortakAd) + '">'),
         r('ORTAK PAYI (%)', 'Seçili grubun net cirosundan ayrılan pay', '<input class="num" type="number" min="0" max="100" step="1" data-in="ay-ortakPay" value="' + esc(ayarlar.ortakPay) + '">'),
         r('HAKEDİŞ GRUBU', 'Payın hesaplandığı işlem grubu', '<select data-in="ay-ortakGrup">' + grupSec.map(function (g) { return '<option' + (ayarlar.ortakGrup === g ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select>')
+      ],
+      puan: [
+        r('PUAN KURALI', 'Müşteri bu tutarı harcadığında yandaki kadar puan kazanır. Ziyaret harcamaları puana çevrilir.', '<span class="puanayar"><input class="num" type="number" min="1" step="1" data-in="ay-puanTL" value="' + esc(ayarlar.puanTL) + '"> ₺ = <input class="num" type="number" min="0" step="1" data-in="ay-puanPuan" value="' + esc(ayarlar.puanPuan) + '"> puan</span>'),
+        r('ÜRÜN ALIMLARI', 'Müşteriye yapılan ürün satışları da puan kazandırsın', tgl('puanUrun', ayarlar.puanUrun === true)),
+        r('ÖRNEK', 'Şu anki kurala göre', '<b>' + para(2500) + ' harcama = ' + Math.floor(2500 * puanOrani() + 1e-9) + ' puan</b>')
       ],
       kullanicilar: [r('PERSONEL SİLME YETKİSİ', 'Açıksa personel hesapları müşteri, ziyaret ve randevu kaydını silebilir (ürün, satış ve fiyat silme yönetici işidir)', tgl('personelSil', ayarlar.personelSil === true), 'BU CİHAZ'),
         r('KULLANICILAR', kullanicilar.length + ' hesap. Personel müşteri, ziyaret, randevu ve satış ekleyebilir; silme, fiyat, ciro, rapor ve yedek yönetici işidir.', '<button class="btn primary" type="button" data-act="kullanicilar">Kullanıcıları Yönet</button>')],
@@ -814,7 +979,7 @@
   }
   function qsCiz() {
     var q = tr($('#qs-in').value).trim(), qt = telTemiz(q), o = [];
-    var eylemler = [['Yeni müşteri ekle', 'arti', function () { musteriForm(); }], ['Ziyaret ekle', 'arti', hizliZiyaret], ['Randevu ekle', 'takvim', function () { randevuForm(null); }], ['Ürün sat', 'kutu', function () { satisForm(); }]];
+    var eylemler = [['Yeni müşteri ekle', 'arti', function () { musteriForm(); }], ['Ziyaret ekle', 'arti', hizliZiyaret], ['Randevu ekle', 'takvim', function () { randevuForm(null); }], ['Gider ekle', 'cuzdan', function () { if (yonetici()) giderForm(null); }], ['Ürün sat', 'kutu', function () { satisForm(); }]];
     eylemler.forEach(function (e) { if (!q || tr(e[0]).indexOf(q) > -1) o.push({ g: 'EYLEMLER', t: e[0], a: '', i: e[1], f: e[2] }); });
     SAYFALAR.forEach(function (s) { if ((!s[5] || yonetici()) && (!q || tr(s[1]).indexOf(q) > -1)) o.push({ g: 'SAYFALAR', t: s[1], a: s[4], i: s[2], f: function () { git(s[0]); } }); });
     if (q) {
@@ -1008,11 +1173,79 @@
         { f: 'F' + n + '-G' + n, v: urunKalan(u), s: 6 }, { f: 'MAX(0,H' + n + ')*E' + n, v: Math.max(0, urunKalan(u)) * (Number(u.alis) || 0), s: 5 }]);
     });
     sheets.push({ ad: 'STOK', satirlar: sS, genislik: [11, 50, 14, 13, 13, 8, 9, 8, 14], dondur: [0, 1] });
+    /* GİDER */
+    var gl = giderler.slice().sort(function (a, b) { return a.tarih < b.tarih ? -1 : a.tarih > b.tarih ? 1 : 0; });
+    var toplamGider = gl.reduce(function (a, g) { return a + (Number(g.tutar) || 0); }, 0);
+    var gS = [HDR(['Tarih', 'Gider Yeri', 'Açıklama', 'Tutar', 'Ödeme'])];
+    gl.forEach(function (g) { gS.push([{ v: serial(g.tarih), s: 4 }, { v: g.yer || '', s: 7 }, { v: g.aciklama || '', s: 7 }, { v: Number(g.tutar) || 0, s: 5 }, { v: g.odeme || '', s: 7 }]); });
+    if (gl.length) gS.push([{ v: 'TOPLAM', s: 8 }, { v: '', s: 8 }, { v: '', s: 8 }, { f: 'SUM(D2:D' + (gl.length + 1) + ')', v: toplamGider, s: 9 }, { v: '', s: 8 }]);
+    sheets.push({ ad: 'GİDER', satirlar: gS, genislik: [12, 26, 44, 14, 14], dondur: [0, 1] });
+    /* GELİR-GİDER (haftalık ve aylık; hizmet + ürün satışı − gider) */
+    var uSon = Math.max(2, us.length + 1), gSon2 = Math.max(2, gl.length + 1);
+    var mn = Infinity, mx = -Infinity;
+    function uc(t) { if (t < mn) mn = t; if (t > mx) mx = t; }
+    R.forEach(function (x) { uc(x.t); }); us.forEach(function (x) { uc(serial(x.tarih)); }); gl.forEach(function (g) { uc(serial(g.tarih)); });
+    var ggS = [[{ v: 'GELİR – GİDER RAPORU', s: 2 }], [{ v: 'Hizmet geliri + ürün satışı − gider · Hazırlanma: ' + tarihGoster(bugun()), s: 3 }]];
+    var UR = function (k) { return "'ÜRÜN SATIŞ'!$" + k + '$2:$' + k + '$' + uSon; }, GR = function (k) { return "'GİDER'!$" + k + '$2:$' + k + '$' + gSon2; };
+    function ggDeger(a, b, anahtar, anahtarDeger) {
+      var h = R.reduce(function (s, x) { return x[anahtar] === anahtarDeger ? s + x.tutar : s; }, 0);
+      var u = us.reduce(function (s, x) { var t = serial(x.tarih); return t >= a && t <= b ? s + x.adet * x.fiyat : s; }, 0);
+      var g = gl.reduce(function (s, x) { var t = serial(x.tarih); return t >= a && t <= b ? s + (Number(x.tutar) || 0) : s; }, 0);
+      return { h: h, u: u, g: g };
+    }
+    function ggSatir(r, etiket, a, b, anahtarKolon, anahtar, anahtarDeger, bitisFormul) {
+      var d = ggDeger(a, b, anahtar, anahtarDeger);
+      return [{ v: etiket, s: 7 }, { v: a, s: 4 }, bitisFormul ? { f: bitisFormul.replace('#', r), v: b, s: 4 } : { v: b, s: 4 },
+        { f: 'SUMIFS(' + Rg('G') + ',' + Rg(anahtarKolon) + ',B' + r + ')', v: d.h, s: 5 },
+        { f: 'SUMIFS(' + UR('E') + ',' + UR('A') + ',">="&B' + r + ',' + UR('A') + ',"<="&C' + r + ')', v: d.u, s: 5 },
+        { f: 'D' + r + '+E' + r, v: d.h + d.u, s: 5 },
+        { f: 'SUMIFS(' + GR('D') + ',' + GR('A') + ',">="&B' + r + ',' + GR('A') + ',"<="&C' + r + ')', v: d.g, s: 5 },
+        { f: 'F' + r + '-G' + r, v: d.h + d.u - d.g, s: 5 }];
+    }
+    function ggToplam(r, ilk, son_, vals) {
+      var row = [{ v: 'TOPLAM', s: 8 }, { v: '', s: 8 }, { v: '', s: 8 }];
+      ['D', 'E', 'F', 'G', 'H'].forEach(function (L, i) { row.push({ f: 'SUM(' + L + ilk + ':' + L + son_ + ')', v: vals[i], s: 9 }); });
+      return row;
+    }
+    if (mn !== Infinity) {
+      var HB = ['Hafta', 'Başlangıç', 'Bitiş', 'Hizmet Geliri', 'Ürün Satışı', 'Toplam Gelir', 'Gider', 'Gelir − Gider'];
+      ggS.push(HDR(HB));
+      var hb0 = mn - ((new Date(Date.UTC(1899, 11, 30) + mn * 864e5).getUTCDay() + 6) % 7), hk = [], k;
+      for (k = hb0; k <= mx; k += 7) hk.push(k);
+      var topH = [0, 0, 0, 0, 0];
+      hk.forEach(function (hb, i) {
+        var r = ggS.length + 1, d = ggDeger(hb, hb + 6, 'hafta', hb);
+        ggS.push(ggSatir(r, (i + 1) + '. HAFTA', hb, hb + 6, 'I', 'hafta', hb, 'B#+6'));
+        topH[0] += d.h; topH[1] += d.u; topH[2] += d.h + d.u; topH[3] += d.g; topH[4] += d.h + d.u - d.g;
+      });
+      ggS.push(ggToplam(ggS.length + 1, 4, ggS.length, topH));
+      ggS.push(null); ggS.push([{ v: 'AYLIK', s: 2 }]);
+      ggS.push(HDR(['Ay'].concat(HB.slice(1))));
+      var ay0 = new Date(Date.UTC(1899, 11, 30) + mn * 864e5), y = ay0.getUTCFullYear(), m = ay0.getUTCMonth(), ayIlk = ggS.length + 1, topA = [0, 0, 0, 0, 0];
+      while (serial(y + '-' + p2(m + 1) + '-01') <= mx) {
+        var ms = serial(y + '-' + p2(m + 1) + '-01'), me = serial(isoD(new Date(y, m + 1, 0))), r2 = ggS.length + 1, da = ggDeger(ms, me, 'ay', ms);
+        ggS.push(ggSatir(r2, AYLAR[m] + ' ' + y, ms, me, 'J', 'ay', ms, 'EOMONTH(B#,0)'));
+        topA[0] += da.h; topA[1] += da.u; topA[2] += da.h + da.u; topA[3] += da.g; topA[4] += da.h + da.u - da.g;
+        m++; if (m > 11) { m = 0; y++; }
+      }
+      ggS.push(ggToplam(ggS.length + 1, ayIlk, ggS.length, topA));
+    } else ggS.push([{ v: 'Henüz kayıt yok.', s: 3 }]);
+    sheets.splice(3, 0, { ad: 'GELİR-GİDER', satirlar: ggS, genislik: [16, 13, 13, 16, 16, 16, 16, 16], yuk: { 3: 30 }, izgara: false });
+    /* MÜŞTERİ PUAN */
+    var pS = [HDR(['Müşteri', 'Telefon', 'Ziyaret', 'Toplam Harcama', 'Kazanılan Puan', 'Bonus', 'Kullanılan', 'Kalan Puan'])];
+    db.slice().sort(function (a, b) { return musteriPuan(b).kalan - musteriPuan(a).kalan; }).forEach(function (mm, i) {
+      var pp = musteriPuan(mm), n = i + 2;
+      pS.push([{ v: mm.ad, s: 7 }, { v: mm.tel || '', s: 7 }, { v: (mm.ziyaretler || []).length, s: 6 }, { v: pp.harcama + pp.urun, s: 5 },
+        { f: 'INT(D' + n + '*AYARLAR!$B$6/AYARLAR!$B$5+0.000000001)', v: pp.kazanilan, s: 6 }, { v: pp.bonus, s: 6 }, { v: pp.kullanilan, s: 6 }, { f: 'E' + n + '+F' + n + '-G' + n, v: pp.kalan, s: 6 }]);
+    });
+    sheets.push({ ad: 'MÜŞTERİ PUAN', satirlar: pS, genislik: [26, 16, 9, 16, 14, 9, 11, 12], dondur: [0, 1], filtre: 'A1:H' + (db.length + 1) });
     /* AYARLAR */
     sheets.push({ ad: 'AYARLAR', genislik: [26, 14, 52], satirlar: [HDR(['AYAR', 'DEĞER', 'AÇIKLAMA']),
       [{ v: 'Kredi kartı kesintisi', s: 7 }, { v: kk / 100, s: 11 }, { v: 'Net tutar = tutar ÷ (1 + oran)', s: 7 }],
       [{ v: 'Ortak payı', s: 7 }, { v: ortakPay, s: 11 }, { v: ortakVar ? 'Ortak: ' + ayarlar.ortakAd : 'Ortak adı sayfada tanımlı değil; pay 0', s: 7 }],
-      [{ v: 'Hakediş grubu', s: 7 }, { v: ortakGrup, s: 13 }, { v: 'Payın hesaplandığı işlem grubu', s: 7 }], null,
+      [{ v: 'Hakediş grubu', s: 7 }, { v: ortakGrup, s: 13 }, { v: 'Payın hesaplandığı işlem grubu', s: 7 }],
+      [{ v: 'Puan: harcama tutarı (₺)', s: 7 }, { v: Number(ayarlar.puanTL) || 1000, s: 13 }, { v: 'Bu tutar harcayan müşteri aşağıdaki kadar puan kazanır', s: 7 }],
+      [{ v: 'Puan: kazanılan puan', s: 7 }, { v: isNaN(Number(ayarlar.puanPuan)) ? 100 : Number(ayarlar.puanPuan), s: 13 }, { v: 'Örn. 1000 ₺ = 100 puan', s: 7 }], null,
       [{ v: 'Sarı hücreleri değiştirirseniz tüm sayfalardaki hesaplar güncellenir. Hazırlanma: ' + tarihGoster(bugun()), s: 3 }]] });
     /* paketle */
     var dosyalar = [
@@ -1050,9 +1283,9 @@
 
   /* ---------- olaylar ---------- */
   function tumVeriyiSil() {
-    var t = prompt('Tüm müşteri, ziyaret, randevu ve ürün satış kayıtları silinecek (fiyat listesi ve ürün kartları kalır). Geri alınamaz.\nDevam etmek için SİL yazın:');
+    var t = prompt('Tüm müşteri, ziyaret, randevu, gider ve ürün satış kayıtları silinecek (fiyat listesi ve ürün kartları kalır). Geri alınamaz.\nDevam etmek için SİL yazın:');
     if (t === null || tr(t.trim()) !== 'sil') return;
-    db = []; randevular = []; urunSatis = []; kaydet(); kaydetRan(); kaydetUSat(); render(); bildir('Müşteri, randevu ve ürün satış kayıtları silindi (fiyat listesi ve ürünler kaldı).');
+    db = []; randevular = []; urunSatis = []; giderler = []; kaydet(); kaydetRan(); kaydetUSat(); kaydetGider(); render(); bildir('Müşteri, randevu, gider ve ürün satış kayıtları silindi (fiyat listesi ve ürünler kaldı).');
   }
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && tr(e.key) === 'k') { e.preventDefault(); if (qs.open) qs.close(); else qsAc(); }
@@ -1068,6 +1301,10 @@
     var is = {
       'yeni-musteri': function () { musteriForm(); }, 'yeni-ziyaret': hizliZiyaret,
       'yeni-randevu': function () { randevuForm(null); },
+      'gider-ekle': function () { giderForm(null); }, 'csv-gider': csvGiderler,
+      'g-duzenle': function () { giderForm(giderBul(a.getAttribute('data-id'))); },
+      'g-sil': function () { var g = giderBul(a.getAttribute('data-id')); if (!yonetici() || !g || !confirm('Bu gider kaydı silinsin mi?')) return; giderler = giderler.filter(function (x) { return x.id !== g.id; }); kaydetGider(); render(); bildir('Gider silindi.'); },
+      'puan-kullan': function () { puanForm(bul(a.getAttribute('data-id')), -1); }, 'puan-ekle': function () { puanForm(bul(a.getAttribute('data-id')), 1); },
       'z-sil': function () { var m = bul(a.getAttribute('data-id')); if (!silebilir() || !m || !confirm('Bu ziyaret kaydı silinsin mi?')) return; m.ziyaretler = m.ziyaretler.filter(function (x) { return x.id !== a.getAttribute('data-z'); }); kaydet(); render(); bildir('Ziyaret silindi.'); },
       'm-sil': function () { sil(a.getAttribute('data-id')); },
       'urun-sil': function () { var u = bulUrun(a.getAttribute('data-id')); if (!yonetici() || !u || !confirm('“' + u.ad + '” ürünü silinsin mi? Geçmiş satış kayıtları durur.')) return; urunler = urunler.filter(function (x) { return x.id !== u.id; }); kaydetUrun(); render(); bildir('Ürün silindi.'); },
@@ -1109,6 +1346,9 @@
     if (k === 'm-ara') { durum.m.ara = v; durum.m.limit = 50; musteriListe(); }
     else if (k === 'm-sirala') { durum.m.sirala = v; musteriListe(); }
     else if (k === 'z-ara') { durum.z.ara = v; ziyaretIcerik(); }
+    else if (k === 'g-ara') { durum.g.ara = v; giderIcerik(); }
+    else if (k === 'g-yer') { durum.g.yer = v; giderIcerik(); }
+    else if (k === 'g-bas' || k === 'g-bit') { durum.g[k.slice(2)] = v; if (k === 'g-bas' && (!durum.g.bit || durum.g.bit < v)) durum.g.bit = v; giderIcerik(); }
     else if (k === 'z-odeme') { durum.z.odeme = v; ziyaretIcerik(); }
     else if (k === 'z-uzman') { durum.z.uzman = v; ziyaretIcerik(); }
     else if (k === 'z-bas' || k === 'z-bit') { durum.z[k.slice(2)] = v; if (k === 'z-bas' && (!durum.z.bit || durum.z.bit < v)) durum.z.bit = v; ziyaretIcerik(); }
@@ -1121,7 +1361,7 @@
     else if (k === 'ay-vurgu') { ayarlar.vurgu = v; temaUygula(); if (e.type === 'change') { kaydetAyar(); render(); } }
     else if (k.indexOf('ay-') === 0 && e.type === 'change') {
       var an = k.slice(3);
-      ayarlar[an] = (an === 'kartKesinti' || an === 'ortakPay') ? Math.min(100, Math.max(0, Number(v) || 0)) : v.trim();
+      ayarlar[an] = (an === 'kartKesinti' || an === 'ortakPay') ? Math.min(100, Math.max(0, Number(v) || 0)) : (an === 'puanTL') ? Math.max(1, Number(v) || 1000) : (an === 'puanPuan') ? Math.max(0, Number(v) || 0) : v.trim();
       kaydetAyar(); bildir('Ayar kaydedildi.');
     }
   }
@@ -1208,6 +1448,7 @@
       '<div><small>Ort. harcama</small><b>' + (zs.length ? para(toplam(m) / zs.length) : '—') + '</b></div></div>' +
       (m.alerji ? '<div class="note al"><b>⚠ Alerji / hassasiyet:</b> ' + esc(m.alerji) + '</div>' : '') +
       (m.not ? '<div class="note">' + esc(m.not) + '</div>' : '') +
+      puanKart(m) +
       '<div class="sec">Ziyaret Geçmişi</div>' +
       (zs.length ? zs.map(function (z) {
         return '<div class="visit"><span class="d">' + tarihGoster(z.tarih) + '</span><span class="money">' + para(z.tutar) + '</span>' +
@@ -1226,6 +1467,15 @@
     $('#rvekle').onclick = function () { randevuForm(null); setTimeout(function () { var i = $('#rv-m'); if (i) i.value = m.ad + (m.tel ? ' · ' + m.tel : ''); }, 40); };
     if (silebilir()) $('#msil').onclick = function () { sil(id); };
     $('#zekle').onclick = function () { ziyaretModal(m, null, { geri: function () { detay(id); } }); };
+    $('#pk-kul').onclick = function () { puanForm(m, -1); };
+    if ($('#pk-ekle')) $('#pk-ekle').onclick = function () { puanForm(m, 1); };
+    Array.prototype.forEach.call(modal.querySelectorAll('[data-ps]'), function (b) {
+      b.onclick = function () {
+        if (!silebilir() || !confirm('Bu puan hareketi silinsin mi?')) return;
+        m.puanHareket = (m.puanHareket || []).filter(function (x) { return x.id !== b.getAttribute('data-ps'); });
+        kaydet(); tazele(); detay(id);
+      };
+    });
     Array.prototype.forEach.call(modal.querySelectorAll('[data-zd]'), function (b) {
       b.onclick = function () {
         ziyaretModal(m, (m.ziyaretler || []).filter(function (z) { return z.id === b.getAttribute('data-zd'); })[0], { geri: function () { detay(id); } });
@@ -1694,9 +1944,9 @@
   }
 
   /* ---------- bulut (Supabase) eşitleme ---------- */
-  var BULUT_TABLOLAR = ['musteriler', 'ziyaretler', 'randevular', 'hizmetler', 'urunler', 'urun_satis', 'ayarlar'];
+  var BULUT_TABLOLAR = ['musteriler', 'ziyaretler', 'randevular', 'hizmetler', 'urunler', 'urun_satis', 'ayarlar', 'giderler'];
   function satirlar() {
-    var o = { musteriler: [], ziyaretler: [], randevular: [], hizmetler: [], urunler: [], urun_satis: [], ayarlar: [] };
+    var o = { musteriler: [], ziyaretler: [], randevular: [], hizmetler: [], urunler: [], urun_satis: [], ayarlar: [], giderler: [] };
     db.forEach(function (m) {
       var v = {}; Object.keys(m).forEach(function (k) { if (k !== 'ziyaretler') v[k] = m[k]; });
       o.musteriler.push({ id: m.id, veri: v });
@@ -1704,9 +1954,10 @@
     });
     randevular.forEach(function (r) { o.randevular.push({ id: r.id, tarih: r.tarih || null, veri: r }); });
     hizmetler.forEach(function (h) { o.hizmetler.push({ id: h.id, veri: h }); });
+    giderler.forEach(function (g) { o.giderler.push({ id: g.id, tarih: g.tarih || null, veri: g }); });
     urunler.forEach(function (u) { o.urunler.push({ id: u.id, veri: u }); });
     urunSatis.forEach(function (x) { o.urun_satis.push({ id: x.id, tarih: x.tarih || null, veri: x }); });
-    o.ayarlar.push({ anahtar: 'genel', veri: { kartKesinti: Number(ayarlar.kartKesinti) || 0, ortakAd: ayarlar.ortakAd || '', ortakPay: Number(ayarlar.ortakPay) || 0, ortakGrup: ayarlar.ortakGrup || 'Kuaför', personelSil: ayarlar.personelSil === true } });
+    o.ayarlar.push({ anahtar: 'genel', veri: { kartKesinti: Number(ayarlar.kartKesinti) || 0, ortakAd: ayarlar.ortakAd || '', ortakPay: Number(ayarlar.ortakPay) || 0, ortakGrup: ayarlar.ortakGrup || 'Kuaför', personelSil: ayarlar.personelSil === true, puanTL: Number(ayarlar.puanTL) || 1000, puanPuan: isNaN(Number(ayarlar.puanPuan)) ? 100 : Number(ayarlar.puanPuan), puanUrun: ayarlar.puanUrun === true } });
     return o;
   }
   function anahtarAdi(t) { return t === 'ayarlar' ? 'anahtar' : 'id'; }
@@ -1716,11 +1967,11 @@
     return idx;
   }
   function yerelYaz() {
-    try { localStorage.setItem(KEY, JSON.stringify(db)); localStorage.setItem(HIZ_KEY, JSON.stringify(hizmetler)); localStorage.setItem(RAN_KEY, JSON.stringify(randevular)); localStorage.setItem(USAT_KEY, JSON.stringify(urunSatis)); localStorage.setItem(URUN_KEY, JSON.stringify(urunler)); } catch (e) { /* önbellek yazılamadı */ }
+    try { localStorage.setItem(KEY, JSON.stringify(db)); localStorage.setItem(HIZ_KEY, JSON.stringify(hizmetler)); localStorage.setItem(RAN_KEY, JSON.stringify(randevular)); localStorage.setItem(USAT_KEY, JSON.stringify(urunSatis)); localStorage.setItem(URUN_KEY, JSON.stringify(urunler)); localStorage.setItem(GIDER_KEY, JSON.stringify(giderler)); } catch (e) { /* önbellek yazılamadı */ }
   }
   function yerelTemizle() {
-    db = []; randevular = []; urunSatis = [];
-    try { localStorage.removeItem(KEY); localStorage.removeItem(RAN_KEY); localStorage.removeItem(USAT_KEY); } catch (e) { /* yok */ }
+    db = []; randevular = []; urunSatis = []; giderler = [];
+    try { localStorage.removeItem(KEY); localStorage.removeItem(RAN_KEY); localStorage.removeItem(USAT_KEY); localStorage.removeItem(GIDER_KEY); } catch (e) { /* yok */ }
   }
   function bulutEtiket() {
     if (!sb) return 'KAYIT BU CİHAZDA';
@@ -1743,7 +1994,8 @@
     bulut.mesgul = true;
     var o = satirlar(), isler = [], adm = yonetici();
     BULUT_TABLOLAR.forEach(function (t) {
-      if (!adm && (t === 'hizmetler' || t === 'urunler' || t === 'ayarlar')) return;
+      if (!adm && (t === 'hizmetler' || t === 'urunler' || t === 'ayarlar' || t === 'giderler')) return;
+      if (t === 'giderler' && bulut.giderYok) return;
       var anah = anahtarAdi(t), yeni = {}, onceki = bulut.snap[t] || {};
       o[t].forEach(function (r) { yeni[r[anah]] = JSON.stringify(r); });
       var yukle = o[t].filter(function (r) { return onceki[r[anah]] !== yeni[r[anah]]; });
@@ -1784,7 +2036,7 @@
   }
   function ortakAyarUygula(v) {
     if (!v) return;
-    ['kartKesinti', 'ortakAd', 'ortakPay', 'ortakGrup', 'personelSil'].forEach(function (k) { if (v[k] !== undefined) ayarlar[k] = v[k]; });
+    ['kartKesinti', 'ortakAd', 'ortakPay', 'ortakGrup', 'personelSil', 'puanTL', 'puanPuan', 'puanUrun'].forEach(function (k) { if (v[k] !== undefined) ayarlar[k] = v[k]; });
     try { localStorage.setItem(AYAR_KEY, JSON.stringify(ayarlar)); } catch (e) { /* yok */ }
   }
   function profilleriYukle() {
@@ -1802,9 +2054,9 @@
     });
   }
   function bulutYukle(sessiz) {
-    durumGoster('baglan');
-    return Promise.all(BULUT_TABLOLAR.map(hepsiniCek)).then(function (v) {
-      var bulutDb = [], mm = {}, yerel = { db: db, randevular: randevular, urunSatis: urunSatis };
+    durumGoster('baglan'); bulut.giderYok = false;
+    return Promise.all(BULUT_TABLOLAR.map(function (t) { return t === 'giderler' ? hepsiniCek(t).catch(function () { bulut.giderYok = true; return []; }) : hepsiniCek(t); })).then(function (v) {
+      var bulutDb = [], mm = {}, yerel = { db: db, randevular: randevular, urunSatis: urunSatis, giderler: giderler };
       v[0].forEach(function (r) { var m = Object.assign({}, r.veri, { id: r.id, ziyaretler: [] }); mm[r.id] = m; bulutDb.push(m); });
       v[1].forEach(function (r) { var m = mm[r.musteri_id]; if (m) m.ziyaretler.push(Object.assign({}, r.veri, { id: r.id })); });
       var yerelVar = yerel.db.length || yerel.randevular.length || yerel.urunSatis.length;
@@ -1822,11 +2074,13 @@
       urunSatis = v[5].map(function (r) { return Object.assign({}, r.veri, { id: r.id }); });
       if (v[3].length) hizmetler = v[3].map(function (r) { return Object.assign({}, r.veri, { id: r.id }); });
       if (v[4].length) urunler = v[4].map(function (r) { return Object.assign({}, r.veri, { id: r.id }); });
+      if (v[7].length) giderler = v[7].map(function (r) { return Object.assign({}, r.veri, { id: r.id }); }); else if (!yonetici()) giderler = [];
       var genel = v[6].filter(function (r) { return r.anahtar === 'genel'; })[0];
       if (genel) ortakAyarUygula(genel.veri);
       bulut.snap = satirIndeks(satirlar());
       if (!v[3].length) bulut.snap.hizmetler = {};
       if (!v[4].length) bulut.snap.urunler = {};
+      if (!v[7].length) bulut.snap.giderler = {};
       if (!genel) bulut.snap.ayarlar = {};
       if (birlestir) {
         yerel.db.forEach(function (ym) {
@@ -1836,6 +2090,7 @@
         });
         yerel.randevular.forEach(function (r) { if (!randevular.some(function (x) { return x.id === r.id; })) randevular.push(r); });
         yerel.urunSatis.forEach(function (r) { if (!urunSatis.some(function (x) { return x.id === r.id; })) urunSatis.push(r); });
+        if (yonetici()) yerel.giderler.forEach(function (r) { if (!giderler.some(function (x) { return x.id === r.id; })) giderler.push(r); });
       }
       try { localStorage.setItem(GECIS_KEY, '1'); } catch (e) { /* yok */ }
       yerelYaz(); bulut.hazir = true;
@@ -1854,6 +2109,7 @@
     try {
       var k = sb.channel('siya-degisiklik');
       BULUT_TABLOLAR.concat(['profiller']).forEach(function (t) {
+        if (t === 'giderler' && bulut.giderYok) return;
         k.on('postgres_changes', { event: '*', schema: 'public', table: t }, function (p) { olayKuyrugu(t, p); });
       });
       k.subscribe(); bulut.kanal = k;
@@ -1866,7 +2122,7 @@
     if (!sb || !oturum || !bulut.hazir) return;
     var idx = satirIndeks(satirlar()), dokunulan = [], profilDegisti = false, degisti = false;
     function temiz(t, id) { return idx[t][id] === bulut.snap[t][id]; }
-    function liste(t) { return t === 'randevular' ? randevular : t === 'hizmetler' ? hizmetler : t === 'urunler' ? urunler : urunSatis; }
+    function liste(t) { return t === 'randevular' ? randevular : t === 'hizmetler' ? hizmetler : t === 'urunler' ? urunler : t === 'giderler' ? giderler : urunSatis; }
     kuyruk.forEach(function (e) {
       var t = e.t, tur = e.p.eventType, yeni = e.p.new || {}, eski = e.p.old || {};
       if (t === 'profiller') { profilDegisti = true; return; }
@@ -2248,7 +2504,7 @@
       '<button class="btn" id="y-ice" type="button">Yedek dosyası seç…</button></div>');
     $('#y-json').onclick = function () {
       ayarlar.sonYedek = new Date().toISOString(); kaydetAyar(); render();
-      indir('siya-yedek-' + bugun() + '.json', JSON.stringify({ uygulama: 'siya', surum: 2, tarih: new Date().toISOString(), musteriler: db, hizmetler: hizmetler, randevular: randevular, urunler: urunler, urunSatis: urunSatis }, null, 2), 'application/json');
+      indir('siya-yedek-' + bugun() + '.json', JSON.stringify({ uygulama: 'siya', surum: 2, tarih: new Date().toISOString(), musteriler: db, hizmetler: hizmetler, randevular: randevular, urunler: urunler, urunSatis: urunSatis, giderler: giderler }, null, 2), 'application/json');
     };
     $('#y-csv').onclick = function () {
       var s = ['Ad Soyad;Telefon;E-posta;Doğum Tarihi;VIP;Ziyaret Sayısı;Son Ziyaret;Toplam Harcama;Alerji;Not'];
@@ -2289,8 +2545,8 @@
         if (j > -1) hedef[j] = x; else hedef.push(x);
       });
     };
-    birlestir(v.randevular, randevular); birlestir(v.urunler, urunler); birlestir(v.urunSatis, urunSatis);
-    kaydetRan(); kaydetUrun(); kaydetUSat();
+    birlestir(v.randevular, randevular); birlestir(v.urunler, urunler); birlestir(v.urunSatis, urunSatis); birlestir(v.giderler, giderler);
+    kaydetRan(); kaydetUrun(); kaydetUSat(); kaydetGider();
     kaydet(); tazele(); kapat();
     return yeni + ' yeni, ' + guncel + ' güncellenen müşteri aktarıldı.';
   }
@@ -2311,7 +2567,7 @@
     var duz = function (a) { return (a || []).map(function (r) { return Object.assign({}, r.veri, { id: r.id }); }); };
     (v.musteriler || []).forEach(function (r) { var m = Object.assign({}, r.veri, { id: r.id, ziyaretler: [] }); mm[r.id] = m; md.push(m); });
     (v.ziyaretler || []).forEach(function (r) { var m = mm[r.musteri_id]; if (m) m.ziyaretler.push(Object.assign({}, r.veri, { id: r.id })); });
-    return { uygulama: 'siya', surum: 2, musteriler: md, hizmetler: duz(v.hizmetler), randevular: duz(v.randevular), urunler: duz(v.urunler), urunSatis: duz(v.urun_satis) };
+    return { uygulama: 'siya', surum: 2, musteriler: md, hizmetler: duz(v.hizmetler), randevular: duz(v.randevular), urunler: duz(v.urunler), urunSatis: duz(v.urun_satis), giderler: duz(v.giderler) };
   }
   function yedeklerPenceresi() {
     if (!sb || !yonetici()) return;

@@ -8,13 +8,16 @@ Veriler Supabase'de (bulut) tutulur; tarayıcı yalnızca önbellek olarak kulla
 - **Pano:** günün özeti, doğum günü ve gelmeyen müşteriler için üst banttaki tıklanabilir kutular, son 7 gün grafiği, grup / ödeme dağılımı, popüler işlemler, bugünün ziyaretleri, doğum günleri ve uzun süredir gelmeyenler.
 - **Müşteriler:** arama, filtre (VIP, doğum günü, gelmeyen, alerji), sıralama, tablo / kart görünümü, müşteri kartı ve ziyaret geçmişi.
 - **Randevular:** gün ve hafta görünümü, saat / süre / uzman, çakışma uyarısı, WhatsApp hatırlatma, “Geldi” ile ziyarete çevirme.
+- **Giderler (yönetici):** tarih, gider yeri, tutar, açıklama ve ödeme türü elle girilir; dönem, yer ve arama filtresi, yerlere göre dağılım. Bulutta `supabase/giderler.sql` gerekir.
 - **Ürünler & Stok:** HAKEDIS.xlsx STOK LISTESI'ndeki 30 ürün; satış, stok girişi, kalan stok ve düşük stok uyarısı.
 - **Ziyaret Defteri:** dönem seçimi (bugün, hafta, ay, özel tarih), ödeme / uzman filtresi, gün gün tutarlar, CSV.
-- **Raporlar (yönetici):** brüt / net ciro, ödeme türü, grup, işlem ve uzman bazlı döküm, isteğe bağlı hakediş.
+- **Raporlar (yönetici):** hizmet geliri + ürün satışı − gider (haftalık / aylık gelir-gider tablosu), brüt / net ciro, ödeme türü, grup, işlem ve uzman bazlı döküm, isteğe bağlı hakediş.
 - **Fiyat Listesi:** HAKEDIS.xlsx'teki 47 işlem; yönetici fiyatları düzenler, ziyarette işlem seçince tutar otomatik yazılır.
 - **Ayarlar:** tema (açık / koyu), menü, kredi kartı kesintisi, hakediş oranı, kullanıcılar, yedek.
 
 Ctrl+K: müşteri, işlem ya da sayfa hızlı arama. Telefonda menü alta iner.
+
+- **Müşteri puanı:** harcamaya göre puan (varsayılan 1.000 ₺ = 100 puan; Ayarlar > Puan Sistemi). Müşteri kartında harcama, kazanılan / kullanılan / kalan puan; Puan Kullan ve Puan Ekle.
 
 ## Kullanıcılar
 
