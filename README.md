@@ -17,7 +17,8 @@ Veriler Supabase'de (bulut) tutulur; tarayıcı yalnızca önbellek olarak kulla
 
 Ctrl+K: müşteri, işlem ya da sayfa hızlı arama. Telefonda menü alta iner.
 
-- **Müşteri puanı:** harcamaya göre puan (varsayılan 1.000 ₺ = 100 puan; Ayarlar > Puan Sistemi). Müşteri kartında harcama, kazanılan / kullanılan / kalan puan; Puan Kullan ve Puan Ekle.
+- **Müşteri puanı:** harcamaya göre puan (varsayılan 1.000 ₺ = 50 puan (%5); Ayarlar > Puan Sistemi). Müşteri kartında harcama, kazanılan / kullanılan / kalan puan; Puan Kullan ve Puan Ekle.
+- **Veresiye:** müşteri kartında “Veresiye (Borç)” bölümü: kalan borç, ödeyeceği (vade) tarihi, gecikme/kalan gün, “Veresiye Ekle”, “Ödeme Al” (kısmi ödeme, vadesi en yakın borçtan düşer), geçmiş ve WhatsApp hatırlatma. Ziyaret eklerken ödeme türü “Veresiye” seçilirse tutar otomatik borca yazılır. Müşteriler listesinde borç etiketi ve filtreler, Pano’da “Veresiye Takibi”, Excel’de VERESİYE sayfası. Bulutta kullanmak için `supabase/veresiye.sql` bir kez çalıştırılır (tüm kullanıcılar görür/ekler; silme yetkisi “personel silme” ayarına bağlı).
 
 ## Kullanıcılar
 

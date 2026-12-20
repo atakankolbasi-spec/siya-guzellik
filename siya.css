@@ -797,3 +797,24 @@ html[data-theme="dark"] .pk-ana b{color:#f3cf93}
 .puanayar{display:inline-flex;align-items:center;gap:8px;font-weight:700}
 .puanayar .num{width:84px}
 @media (max-width:900px){.gdgrid{grid-template-columns:1fr}.puankart{grid-template-columns:1fr}}
+
+/* ---------- veresiye ---------- */
+.zb-od.veresiye{background:#c2415a}
+.tag.borc{background:#d98a1f22;color:var(--warn);font-weight:800}
+.tag.borc.gec{background:#d6405a22;color:var(--bad)}
+.verkart{display:grid;grid-template-columns:1.3fr 1.4fr auto;gap:14px;align-items:center;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--soft)}
+.verkart.var{border-color:color-mix(in srgb,var(--warn) 55%,var(--line));background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+.verkart.gec{border-color:color-mix(in srgb,var(--bad) 60%,var(--line));background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.vr-ana small,.vr-det small{display:block;color:var(--mut);font-size:10px;font-weight:800;letter-spacing:.12em}
+.vr-ana b{display:block;font:800 30px/1.1 var(--head)}
+.verkart.var .vr-ana b{color:var(--warn)}
+.verkart.gec .vr-ana b{color:var(--bad)}
+.vr-ana span{color:var(--mut);font-size:12px;font-weight:600}
+.vr-ana span strong{color:var(--ink);font-weight:800}
+.vr-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+.vr-det div{padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center}
+.vr-det b{font:800 16px var(--head)}
+.vr-btn{display:grid;gap:8px}
+.vr-gecmis b.neg{color:var(--bad)}
+.vr-gecmis b.poz{color:var(--ok,#2f9e6e)}
+@media (max-width:900px){.verkart{grid-template-columns:1fr}}
